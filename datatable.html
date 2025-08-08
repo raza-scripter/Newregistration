@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Students Table Dropdown</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f7fb;
+      padding: 30px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    select {
+      padding: 6px;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .roll-select {
+      cursor: pointer;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 style="text-align:center;">Student Records (Dropdown View)</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Name</th>
+        <th>Father Name</th>
+        <th>DOB</th>
+        <th>CNIC</th>
+        <th>Gender</th>
+        <th>Course</th>
+        <th>Contact</th>
+        <th>Email</th>
+        <th>Address</th>
+        <th>Roll No</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr id="dropdownRow">
+        <!-- Filled by JS -->
+      </tr>
+    </tbody>
+  </table>
+
+  <script>
+    const SUPABASE_URL = 'https://qgogttuweaplxelmorkx.supabase.co';
+   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnb2d0dHV3ZWFwbHhlbG1vcmt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM1NDQ0ODYsImV4cCI6MjA2OTEyMDQ4Nn0.NY1S4g4mlnwdX3Jltd7Ifr-5t9I0GTHu6ID0oZ6u5OQ';
+
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log(client);
+    const students = JSON.parse(localStorage.getItem("students")) || [];
+
+    // Assign roll numbers
+    const studentsWithRoll = students.map((s, i) => ({
+      ...s,
+      rollNo: `ROLL-${i + 1}`
+    }));
+
+    // Save for detail view
+    localStorage.setItem("studentsWithRoll", JSON.stringify(studentsWithRoll));
+
+    const createDropdown = (list, key) => {
+      let html = `<select>`;
+      list.forEach(item => {
+        html += `<option>${item[key]}</option>`;
+      });
+      html += `</select>`;
+      return html;
+    };
+
+    const tableRow = document.getElementById("dropdownRow");
+
+    if (studentsWithRoll.length > 0) {
+      tableRow.innerHTML = `
+        <td>1</td>
+        <td>${createDropdown(studentsWithRoll, "name")}</td>
+        <td>${createDropdown(studentsWithRoll, "fatherName")}</td>
+        <td>${createDropdown(studentsWithRoll, "dob")}</td>
+        <td>${createDropdown(studentsWithRoll, "cnic")}</td>
+        <td>${createDropdown(studentsWithRoll, "gender")}</td>
+        <td>${createDropdown(studentsWithRoll, "course")}</td>
+        <td>${createDropdown(studentsWithRoll, "contact")}</td>
+        <td>${createDropdown(studentsWithRoll, "email")}</td>
+        <td>${createDropdown(studentsWithRoll, "address")}</td>
+        <td>
+          <select onchange="goToDetails(this)">
+            <option disabled selected>Choose</option>
+            ${studentsWithRoll.map(s => `<option value="${s.rollNo}">${s.rollNo}</option>`).join('')}
+          </select>
+        </td>
+      `;
+    }
+
+    function goToDetails(select) {
+      const roll = select.value;
+      window.location.href = `studentdata.html?roll=${roll}`;
+    }
+  </script>
+
+</body>
+</html>

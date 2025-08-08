@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Registration</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #3aeaf0;
+      display: flex;
+      height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .left-panel {
+      background-color: #004080;
+      color: white;
+      flex: 1;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .left-panel img {
+      max-width: 150px;
+      margin-bottom: 20px;
+    }
+
+    .left-panel h1 {
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .right-panel {
+      flex: 2;
+      padding: 40px;
+    }
+
+    .right-panel h2 {
+      margin-bottom: 20px;
+      color: #333;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .gender-options {
+      display: flex;
+      gap: 15px;
+      margin-top: 5px;
+    }
+
+    .gender-options label {
+      font-weight: normal;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background-color: #ea0546;
+    }
+
+    .success-msg {
+      color: green;
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .error-msg {
+      color: red;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    a { color: white; text-decoration: none; display: block; }
+
+    @media(max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .left-panel, .right-panel {
+        flex: unset;
+        width: 100%;
+      }
+
+      .left-panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="left-panel">
+    <img src="Untitled-1 copy.jpg" alt="School Logo">
+    <h1>ABC Technical Training Center</h1>
+  </div>
+   
+  <div class="right-panel">
+    <h2>Student Registration Form</h2>
+    <form id="studentForm">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="name" required />
+      </div>
+      <div class="form-group">
+        <label>Father Name</label>
+        <input type="text" id="fatherName" required />
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="dob" required />
+      </div>
+      <div class="form-group">
+        <label>CNIC</label>
+        <input type="text" id="cnic" required />
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <div class="gender-options">
+          <label><input type="radio" name="gender" value="Male" required /> Male</label>
+          <label><input type="radio" name="gender" value="Female" /> Female</label>
+          <label><input type="radio" name="gender" value="Other" /> Other</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Course</label>
+        <select id="course" required>
+          <option value="">Select Course</option>
+          <option value="Electrician">Electrician</option>
+          <option value="Mobile Repair">Mobile Repair</option>
+          <option value="AC Repair">AC Repair</option>
+          <option value="Plumber">Plumber</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="text" id="contact" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" required />
+        <div id="emailError" style="color:red; font-size:14px; margin-top:4px;"></div>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea id="address" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Roll number</label>
+        <input type="text" id="rollNum" required>
+      </div>
+      <button type="submit" id="submitBtn">Register</button><br>
+      <button type="button" style="margin-top:8px;"><a href="datatable.html"> Student data</a></button>
+      <div class="success-msg" id="successMsg"></div>
+      <div class="error-msg" id="globalError"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Supabase SDK -->
+
+<script>
+  // === CONFIGURE THESE ===
+  const SUPABASE_URL = 'https://qgogttuweaplxelmorkx.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnb2d0dHV3ZWFwbHhlbG1vcmt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM1NDQ0ODYsImV4cCI6MjA2OTEyMDQ4Nn0.NY1S4g4mlnwdX3Jltd7Ifr-5t9I0GTHu6ID0oZ6u5OQ';
+
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log(client);
+  
+  const form = document.getElementById("studentForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const successMsg = document.getElementById("successMsg");
+  const globalError = document.getElementById("globalError");
+  const emailError = document.getElementById("emailError");
+
+  form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    successMsg.textContent = "";
+    globalError.textContent = "";
+    emailError.textContent = "";
+
+    submitBtn.disabled = true;
+
+    const name = document.getElementById("name").value.trim();
+    const fatherName = document.getElementById("fatherName").value.trim();
+    const dob = document.getElementById("dob").value;
+    const cnic = document.getElementById("cnic").value.trim();
+    const genderEl = document.querySelector('input[name="gender"]:checked');
+    const gender = genderEl ? genderEl.value : "";
+    const course = document.getElementById("course").value;
+    const contact = document.getElementById("contact").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const address = document.getElementById("address").value.trim();
+    const rollNum = document.getElementById("rollNum").value.trim();
+
+    if (!gender) {
+      globalError.textContent = "Please select a gender.";
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // Local storage existing students
+    const localStudents = JSON.parse(localStorage.getItem("students")) || [];
+
+    // Check email in localStorage
+    const emailExistsLocal = localStudents.some(s => s.email === email);
+    if (emailExistsLocal) {
+      emailError.textContent = "This email is already registered (local).";
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // Check email in Supabase
+    try {
+      const { data: existing, error: selectErr } = await client
+        .from("studentregistration")
+        .select("email")
+        .eq("email", email)
+        .limit(1)
+        .maybeSingle();
+
+      if (selectErr) {
+        console.warn("Email check error:", selectErr);
+        // proceed anyway; you could choose to abort
+      } else if (existing && existing.email) {
+        emailError.textContent = "This email is already registered (Supabase).";
+        submitBtn.disabled = false;
+        return;
+      }
+    } catch (err) {
+      console.error("Supabase select failed:", err);
+    }
+
+    // Determine serial number: fetch highest from Supabase
+    let serialNumber;
+    try {
+      const { data: latest, error: latestErr } = await client
+        .from("studentregistration")
+        .select("serialNumber")
+        .order("serialNumber", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!latestErr && latest && typeof latest.serialNumber === "number") {
+        serialNumber = latest.serialNumber + 1;
+      } else {
+        // fallback to local length +1
+        serialNumber = localStudents.length + 1;
+      }
+    } catch (err) {
+      console.warn("Failed to get latest serialNumber, falling back:", err);
+      serialNumber = localStudents.length + 1;
+    }
+
+    const student = {
+      
+      name,
+      fatherName,
+      dob,
+      cnic,
+      gender,
+      course,
+      contact,
+      email,
+      address,
+      rollNum
+    };
+
+    // Save to localStorage
+    localStudents.push(student);
+    localStorage.setItem("students", JSON.stringify(localStudents));
+
+    // Insert into Supabase
+    const { error: insertErr } = await client
+      .from("studentregistration")
+      .insert([student]);
+
+    if (insertErr) {
+      console.error("Supabase insert error:", insertErr);
+      globalError.textContent = "Failed to save to Supabase: " + insertErr.message;
+      submitBtn.disabled = false;
+      return;
+    }
+
+    successMsg.textContent = "Student registered successfully!";
+    form.reset();
+
+    setTimeout(() => {
+      successMsg.textContent = "";
+    }, 3000);
+
+    submitBtn.disabled = false;
+  });
+</script>
+
+</body>
+</html>
